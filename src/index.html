@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0c0f" />
+    <meta
+      name="description"
+      content="Train a population of neural racing drivers, build your own circuit and race the champion. Runs entirely in your browser."
+    />
+    <title>Slipstream — Neural Racing Lab</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230b0e10'/%3E%3Cpath fill='%23ceff32' d='M3 31 13 9h6L9 31zm9 0L22 9h6L18 31zm9 0L31 9h6L27 31z'/%3E%3C/svg%3E"
+    />
+    <!--STYLE-->
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <svg width="40" height="27" viewBox="0 0 42 27" fill="currentColor">
+            <path d="M0 26 12 1h8L8 26zm11 0L23 1h8L19 26zm11 0L34 1h8L30 26z" /></svg
+          >SLIPSTREAM
+        </div>
+        <nav aria-label="Lab modes">
+          <button id="trainTab" aria-pressed="true"><i data-icon="pulse"></i>Training</button>
+          <button id="raceTab"><i data-icon="flag"></i>Race AI</button>
+          <button id="editTab"><i data-icon="pen"></i>Track editor</button>
+        </nav>
+        <div class="actions">
+          <button class="icon" id="help" title="How it works (?)" aria-label="How it works">
+            <i data-icon="help"></i>
+          </button>
+          <a
+            href="https://github.com/devenigmacodes/slipstream"
+            target="_blank"
+            rel="noopener"
+            title="View source on GitHub"
+            ><i data-icon="github"></i><span>GitHub</span><i data-icon="external"></i
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="stage" class="panel" aria-label="Circuit">
+        <div id="map">
+          <canvas id="track" aria-label="Overhead view of the active race track"></canvas>
+          <div id="overlay">
+            <div class="maptop">
+              <button id="circuit" title="Switch circuit">
+                <span
+                  ><small id="circuitId">CIRCUIT 01</small
+                  ><strong id="name">Alpine Ring</strong></span
+                ><i data-icon="down"></i>
+              </button>
+              <div class="row">
+                <button
+                  class="glass icon"
+                  id="focus"
+                  title="Follow driver (F)"
+                  aria-label="Follow driver"
+                  aria-pressed="false"
+                >
+                  <i data-icon="focus"></i>
+                </button>
+                <button
+                  class="glass icon"
+                  id="expand"
+                  title="Toggle wide view"
+                  aria-label="Toggle wide view"
+                  aria-pressed="false"
+                >
+                  <i data-icon="expand"></i>
+                </button>
+              </div>
+            </div>
+            <div class="mapbottom">
+              <div class="legend">
+                <span class="leader" id="leaderKey">Leader</span
+                ><span id="packKey">Population</span>
+              </div>
+              <button id="sensors" aria-pressed="true">Sensors <b></b></button>
+            </div>
+          </div>
+          <div id="result" hidden role="status"></div>
+        </div>
+        <div class="controls" id="training">
+          <button class="primary" id="play"></button>
+          <button
+            class="icon"
+            id="skip"
+            aria-label="Finish this generation"
+            title="Finish this generation (N)"
+          >
+            <i data-icon="skip"></i>
+          </button>
+          <button class="icon" id="reset" aria-label="Restart training" title="Restart training">
+            <i data-icon="reset"></i>
+          </button>
+          <div class="speed">
+            <span>Speed</span>
+            <div id="rates">
+              <button aria-pressed="true">1×</button><button>2×</button><button>5×</button
+              ><button>10×</button>
+            </div>
+          </div>
+          <button id="settings" title="Training settings" aria-label="Training settings">
+            <i data-icon="tune"></i><span>Settings</span>
+          </button>
+        </div>
+        <div class="controls" id="racing" hidden>
+          <button class="primary" id="startRace">Start race</button>
+          <div class="row touch">
+            <button id="left" aria-label="Steer left">←</button
+            ><button id="right" aria-label="Steer right">→</button><button id="brake">Brake</button>
+          </div>
+          <button id="leave">End race</button>
+        </div>
+      </section>
+      <aside>
+        <section class="panel stats">
+          <div class="heading">
+            <h2><i data-icon="pulse"></i><span id="sessionTitle">Training session</span></h2>
+            <span id="live">Live</span>
+          </div>
+          <div class="numbers">
+            <div><small id="gtitle">Generation</small><strong id="gen">–</strong></div>
+            <div><small id="atitle">Alive</small><strong id="alive">–</strong></div>
+            <div><small id="btitle">Best lap</small><strong id="best">–</strong></div>
+          </div>
+        </section>
+        <section class="panel fitness">
+          <div class="heading">
+            <h2><i data-icon="chart"></i>Fitness history</h2>
+            <button id="explain" aria-label="How fitness works" title="How fitness works">
+              <i data-icon="info"></i>
+            </button>
+          </div>
+          <div class="plot">
+            <canvas
+              id="chart"
+              role="img"
+              aria-label="Best and average fitness by generation"
+            ></canvas>
+          </div>
+          <div class="legend">
+            <span class="leader">Best <b id="peak"></b></span><span>Average <b id="mean"></b></span>
+          </div>
+        </section>
+        <section class="panel telemetry">
+          <div class="heading">
+            <h2><i data-icon="network"></i>Neural network</h2>
+            <code id="driver">#01</code>
+          </div>
+          <div class="plot">
+            <canvas
+              id="network"
+              role="img"
+              aria-label="Eight inputs, six hidden neurons, two outputs"
+            ></canvas>
+          </div>
+          <div class="axis"><span>Inputs</span><span>Hidden</span><span>Outputs</span></div>
+          <div class="readings">
+            <div><strong id="velocity">–</strong> <small>km/h</small></div>
+            <div class="bars">
+              <div>
+                Steering
+                <div class="meter turn"><b id="steer"></b></div>
+              </div>
+              <div>
+                Throttle
+                <div class="meter"><b id="power"></b></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <dialog id="modal" aria-labelledby="title">
+      <div class="heading">
+        <h2 id="title"></h2>
+        <button id="close" class="icon" aria-label="Close dialog"><i data-icon="close"></i></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <!--SCRIPT-->
+  </body>
+</html>
